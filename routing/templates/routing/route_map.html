@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Map: {{ map_data.route.start.label }} to {{ map_data.route.finish.label }}</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1f2937; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #111827;
+      color: #f9fafb;
+    }
+    .header h1 { font-size: 16px; font-weight: 600; }
+    .stats { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; }
+    .stat strong { color: #34d399; }
+    #map { width: 100%; height: calc(100vh - 54px); }
+    .stop-badge {
+      background: #ea580c;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .endpoint-badge {
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .start-badge { background: #16a34a; }
+    .finish-badge { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>{{ map_data.route.start.label }} &rarr; {{ map_data.route.finish.label }}</h1>
+    <div class="stats">
+      <span class="stat">Distance: <strong>{{ map_data.route.distance_miles }} mi</strong></span>
+      <span class="stat">Fuel Stops: <strong>{{ map_data.fuel_summary.total_stops }}</strong></span>
+      <span class="stat">Total Fuel: <strong>{{ map_data.fuel_summary.total_fuel_gallons }} gal</strong></span>
+      <span class="stat">Total Cost: <strong>${{ map_data.fuel_summary.total_fuel_cost_usd }}</strong></span>
+    </div>
+  </div>
+  <div id="map"></div>
+
+  {{ map_data|json_script:"route-map-data" }}
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    const data = JSON.parse(document.getElementById('route-map-data').textContent);
+    const map = L.map('map');
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // GeoJSON coordinates are [lon, lat]; Leaflet expects [lat, lon].
+    const routeLatLngs = data.coordinates.map(([lon, lat]) => [lat, lon]);
+    const routeLine = L.polyline(routeLatLngs, { color: '#2563eb', weight: 4, opacity: 0.85 }).addTo(map);
+
+    const startIcon = L.divIcon({ className: '', html: '<div class="endpoint-badge start-badge">A</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+    const finishIcon = L.divIcon({ className: '', html: '<div class="endpoint-badge finish-badge">B</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+
+    L.marker([data.route.start.latitude, data.route.start.longitude], { icon: startIcon })
+      .addTo(map)
+      .bindPopup(`<strong>Start:</strong> ${data.route.start.label}`);
+
+    L.marker([data.route.finish.latitude, data.route.finish.longitude], { icon: finishIcon })
+      .addTo(map)
+      .bindPopup(`<strong>Finish:</strong> ${data.route.finish.label}`);
+
+    data.fuel_stops.forEach((stop) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="stop-badge">${stop.stop_number}</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+      });
+      L.marker([stop.latitude, stop.longitude], { icon })
+        .addTo(map)
+        .bindPopup(
+          `<strong>Stop #${stop.stop_number}: ${stop.name}</strong><br>` +
+          `${stop.address}<br>${stop.city}, ${stop.state}<br>` +
+          `Mile ${stop.mile_marker}<br>` +
+          `Price: <strong>$${stop.price_per_gallon.toFixed(3)}/gal</strong><br>` +
+          `Refuel: ${stop.gallons_purchased} gal (<strong>$${stop.cost_usd.toFixed(2)}</strong>)`
+        );
+    });
+
+    map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+  </script>
+</body>
+</html>
