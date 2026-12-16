@@ -142,3 +142,4 @@ OSRM_BASE_URL = os.environ.get('OSRM_BASE_URL', 'https://router.project-osrm.org
 VEHICLE_MAX_RANGE_MILES = 500.0
 VEHICLE_MPG = 10.0
 FUEL_DATA_CSV = BASE_DIR / 'data' / 'fuel-prices-for-be-assessment.csv'
+US_CITIES_CSV = BASE_DIR / 'data' / 'us_cities.csv'
