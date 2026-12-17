@@ -15,6 +15,7 @@
     body {
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: #1f2937;
     }
@@ -84,10 +85,9 @@
     const data = JSON.parse(document.getElementById('route-map-data').textContent);
     const map = L.map('map').setView([39.5, -98.35], 4);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18,
+      attribution: 'Tiles &copy; Esri'
     }).addTo(map);
 
     // GeoJSON coordinates are [lon, lat]; Leaflet expects [lat, lon].
@@ -116,7 +116,7 @@
         iconSize: [26, 26],
         iconAnchor: [13, 13],
       });
-      const marker = L.marker([stop.latitude, stop.longitude], { icon })
+      const marker = L.marker([stop.latitude, stop.longitude], { icon, zIndexOffset: 500 })
         .addTo(map)
         .bindPopup(
           `<strong>Stop #${stop.stop_number}: ${stop.name}</strong><br>` +

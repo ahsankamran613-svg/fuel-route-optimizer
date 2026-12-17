@@ -6,7 +6,7 @@ Given a start and finish location in the USA, the API returns:
 - Route summary (distance, duration, coordinates)
 - Optimal fuel stops along the route (respecting a 500-mile max vehicle range)
 - Total fuel consumption and fuel cost (assuming 10 MPG)
-- A clickable `map_url` rendering an interactive Leaflet/OpenStreetMap view of the route and stops
+- A clickable `map_url` rendering an interactive Leaflet map of the route and stops
 - Standard GeoJSON (`route_geojson`) with the route line and stop markers
 
 ## Tech Stack
@@ -15,7 +15,7 @@ Given a start and finish location in the USA, the API returns:
 - Django 6.1 + Django REST Framework
 - SQLite (local database for cleaned US fuel stations)
 - OSRM public routing API (`router.project-osrm.org`) — no API key required
-- Leaflet.js + OpenStreetMap for the interactive route map
+- Leaflet.js (Esri World Street Map tiles) for the interactive route map
 
 ## Setup & Run Locally
 
